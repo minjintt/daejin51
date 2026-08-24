@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>아침 활동 체크</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap');
+
+  :root {
+    --bg: #eef6fb;
+    --card: #ffffff;
+    --border: #e2e8f0;
+    --text: #334155;
+    --text-soft: #94a3b8;
+    --orange: #f97316;
+    --orange-dark: #ea580c;
+    --orange-bg: #ffedd5;
+    --gold: #fbbf24;
+    --green: #10b981;
+    --green-bg: #d1fae5;
+    --rose: #f43f5e;
+    --rose-bg: #ffe4e6;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    font-family: 'Noto Sans KR', sans-serif;
+    color: var(--text);
+  }
+
+  .wrap {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  .title-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 2px;
+  }
+
+  h1 {
+    font-family: 'Jua', 'Noto Sans KR', sans-serif;
+    font-size: 26px;
+    font-weight: 400;
+    color: #1e293b;
+    margin: 0;
+  }
+
+  .subtitle {
+    color: var(--text-soft);
+    font-size: 13px;
+    margin: 0 0 16px 32px;
+  }
+
+  /* sun gauge */
+  .gauge {
+    position: relative;
+    width: 100%;
+    height: 96px;
+    border-radius: 20px;
+    overflow: hidden;
+    background: linear-gradient(to bottom, #bae6fd, #e0f2fe 55%, #ffedd5);
+    border: 1px solid #fed7aa;
+  }
+  .gauge svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .gauge-label {
+    position: absolute;
+    bottom: 6px; right: 12px;
+    font-size: 12px; font-weight: 700; color: var(--orange-dark);
+    background: rgba(255,255,255,0.75);
+    border-radius: 999px;
+    padding: 2px 10px;
+  }
+
+  /* backup bar */
+  .backup-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+    font-size: 12px;
+  }
+  .backup-note { color: var(--text-soft); margin-right: auto; }
+  .backup-btn {
+    display: flex; align-items: center; gap: 5px;
+    background: #fff; color: #475569;
+    border: 1px solid var(--border); border-radius: 999px;
+    padding: 5px 11px; font-size: 12px; font-weight: 600;
+    cursor: pointer;
+  }
+  .backup-btn:hover { border-color: #fdba74; color: var(--orange-dark); }
+
+  /* tabs */
+  .tabs {
+    display: flex;
+    gap: 8px;
+    margin: 20px 0;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
+    padding: 9px 16px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: var(--card);
+    color: #475569;
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .tab-btn:hover { border-color: #fdba74; }
+  .tab-btn.active {
+    background: var(--orange);
+    border-color: var(--orange);
+    color: #fff;
+  }
+
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+  }
+
+  .card-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .card-head .date-label { font-weight: 700; color: #334155; }
+
+  input[type="date"], input[type="text"] {
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 7px 10px;
+    font-size: 14px;
+    font-family: inherit;
+    color: var(--text);
+  }
+  input[type="date"]:focus, input[type="text"]:focus {
+    outline: none;
+    box-shadow: 0 0 0 3px #fed7aa;
+    border-color: var(--orange);
+  }
+
+  /* grid table */
+  .grid-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  thead tr { background: #f8fafc; }
+  th { text-align: left; padding: 12px 14px; color: #64748b; font-weight: 700; white-space: nowrap; }
+  th.center, td.center { text-align: center; }
+  tbody tr:nth-child(even) { background: #fafcfe; }
+  td { padding: 8px 12px; }
+  td.name-cell { font-weight: 600; color: #334155; white-space: nowrap; }
+
+  .chk {
+    width: 32px; height: 32px;
+    border-radius: 10px;
+    border: 2px solid #cbd5e1;
+    background: #fff;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: transparent;
+    transition: all 0.12s ease;
+  }
+  .chk:hover { border-color: #fdba74; }
+  .chk.done {
+    background: var(--green);
+    border-color: var(--green);
+    color: #fff;
+  }
+
+  .badge {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 9px;
+    border-radius: 999px;
+    background: #f1f5f9;
+    color: #64748b;
+  }
+  .badge.full { background: var(--green-bg); color: #047857; }
+  .badge.partial { background: #fef3c7; color: #b45309; }
+
+  .empty-msg {
+    text-align: center;
+    color: var(--text-soft);
+    font-size: 14px;
+    padding: 40px 10px;
+  }
+  .empty-msg b { color: #475569; }
+
+  /* history */
+  .history-item {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    margin-bottom: 10px;
+    overflow: hidden;
+  }
+  .history-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    width: 100%;
+    padding: 14px 18px;
+    background: none;
+    border: none;
+    cursor: pointer;
+    font-size: 14px;
+    font-family: inherit;
+  }
+  .history-head .date-label { font-weight: 700; color: #334155; }
+  .history-right { display: flex; align-items: center; gap: 10px; }
+  .history-body { padding: 0 18px 18px; }
+
+  /* manage list */
+  .manage-title {
+    display: flex; align-items: center; gap: 8px;
+    font-weight: 800; color: #334155; margin-bottom: 14px; font-size: 15px;
+  }
+  .add-row { display: flex; gap: 8px; margin-bottom: 16px; }
+  .add-row input { flex: 1; }
+  .add-btn {
+    display: flex; align-items: center; gap: 5px;
+    background: var(--orange); color: #fff;
+    border: none; border-radius: 10px;
+    padding: 8px 14px; font-weight: 700; font-size: 14px;
+    cursor: pointer;
+  }
+  .add-btn:hover { background: var(--orange-dark); }
+
+  ul.manage-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+  ul.manage-list li {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #f8fafc; border-radius: 12px; padding: 9px 13px; font-size: 14px;
+  }
+  .item-name { font-weight: 600; color: #334155; }
+  .del-btn {
+    border: none; background: none; cursor: pointer;
+    color: var(--rose); padding: 4px; border-radius: 8px;
+    display: flex; align-items: center;
+  }
+  .del-btn:hover { background: var(--rose-bg); }
+
+  .loading-screen {
+    min-height: 60vh;
+    display: flex; align-items: center; justify-content: center;
+    color: var(--text-soft); font-size: 14px;
+  }
+</style>
+</head>
+<body>
+<div id="app" class="loading-screen">불러오는 중...</div>
+
+<script>
+/* ---------- icons ---------- */
+const ICON = {
+  sun: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="4.5"></circle><line x1="12" y1="1.5" x2="12" y2="4"></line><line x1="12" y1="20" x2="12" y2="22.5"></line><line x1="4.2" y1="4.2" x2="6" y2="6"></line><line x1="18" y1="18" x2="19.8" y2="19.8"></line><line x1="1.5" y1="12" x2="4" y2="12"></line><line x1="20" y1="12" x2="22.5" y2="12"></line><line x1="4.2" y1="19.8" x2="6" y2="18"></line><line x1="18" y1="6" x2="19.8" y2="4.2"></line></svg>`,
+  check: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`,
+  plus: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg>`,
+  trash: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M10 11v6"></path><path d="M14 11v6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path></svg>`,
+  users: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>`,
+  list: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11"></path><path d="M9 12h11"></path><path d="M9 18h11"></path><path d="M4.5 6h.001"></path><path d="M4.5 12h.001"></path><path d="M4.5 18h.001"></path></svg>`,
+  history: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v5h5"></path><path d="M3.05 13a9 9 0 1 0 2.13-6.36L3 8"></path><polyline points="12 7 12 12 16 14"></polyline></svg>`,
+  calendar: `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><path d="M9 16l2 2 4-4"></path></svg>`,
+  chevDown: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>`,
+  chevUp: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="18 15 12 9 6 15"></polyline></svg>`,
+  download: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>`,
+  upload: `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>`,
+};
+
+/* ---------- helpers ---------- */
+const uid = () => Math.random().toString(36).slice(2, 9);
+const todayStr = () => new Date().toISOString().slice(0, 10);
+const DEFAULT_ACTIVITIES = [
+  { id: uid(), name: "아침 독서" },
+  { id: uid(), name: "자리 정돈" },
+  { id: uid(), name: "알림장 확인" },
+  { id: uid(), name: "아침 운동" },
+];
+
+function formatDateLabel(dateStr) {
+  const d = new Date(dateStr + "T00:00:00");
+  const days = ["일", "월", "화", "수", "목", "금", "토"];
+  return `${d.getMonth() + 1}월 ${d.getDate()}일 (${days[d.getDay()]})`;
+}
+function esc(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/* ---------- state ---------- */
+let students = [];
+let activities = [];
+let records = {};
+let tab = "check";
+let checkDate = todayStr();
+let expandedDate = null;
+let loading = true;
+
+/* ---------- storage (localStorage: 이 컴퓨터·이 브라우저에 영구 저장) ---------- */
+const LS_CONFIG_KEY = "morningCheck.config";
+const LS_RECORDS_KEY = "morningCheck.records";
+
+function loadData() {
+  try {
+    const cfgRaw = localStorage.getItem(LS_CONFIG_KEY);
+    if (cfgRaw) {
+      const parsed = JSON.parse(cfgRaw);
+      students = parsed.students || [];
+      activities = parsed.activities || DEFAULT_ACTIVITIES;
+    } else {
+      students = [];
+      activities = DEFAULT_ACTIVITIES;
+      localStorage.setItem(LS_CONFIG_KEY, JSON.stringify({ students, activities }));
+    }
+  } catch (e) {
+    students = [];
+    activities = DEFAULT_ACTIVITIES;
+  }
+  try {
+    const recRaw = localStorage.getItem(LS_RECORDS_KEY);
+    if (recRaw) records = JSON.parse(recRaw);
+  } catch (e) {
+    records = {};
+  }
+  loading = false;
+  render();
+}
+function saveConfig() {
+  try {
+    localStorage.setItem(LS_CONFIG_KEY, JSON.stringify({ students, activities }));
+  } catch (e) { console.error("설정 저장 실패", e); alert("저장 공간이 가득 찼거나 저장에 실패했어요."); }
+}
+function saveRecords() {
+  try {
+    localStorage.setItem(LS_RECORDS_KEY, JSON.stringify(records));
+  } catch (e) { console.error("기록 저장 실패", e); alert("저장 공간이 가득 찼거나 저장에 실패했어요."); }
+}
+
+/* ---------- backup (다른 기기/브라우저로 옮길 때 사용) ---------- */
+window.exportBackup = () => {
+  const data = { students, activities, records };
+  const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = `아침활동체크_백업_${todayStr()}.json`;
+  a.click();
+  URL.revokeObjectURL(url);
+};
+window.triggerImport = () => document.getElementById("importFileInput").click();
+window.importBackup = (fileInput) => {
+  const file = fileInput.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (!confirm("불러오면 현재 기기의 데이터를 덮어써요. 계속할까요?")) return;
+      students = data.students || [];
+      activities = data.activities || DEFAULT_ACTIVITIES;
+      records = data.records || {};
+      saveConfig();
+      saveRecords();
+      render();
+      alert("백업을 불러왔어요.");
+    } catch (err) {
+      alert("파일을 읽을 수 없어요. 올바른 백업 파일인지 확인해주세요.");
+    }
+  };
+  reader.readAsText(file);
+  fileInput.value = "";
+};
+
+/* ---------- actions (exposed globally for inline handlers) ---------- */
+window.setTab = (t) => { tab = t; expandedDate = null; render(); };
+window.setCheckDate = (v) => { checkDate = v; render(); };
+window.toggleExpand = (date) => { expandedDate = expandedDate === date ? null : date; render(); };
+
+window.toggleCheck = (date, studentId, activityId) => {
+  const dayRec = records[date] || {};
+  const studentRec = dayRec[studentId] || {};
+  studentRec[activityId] = !studentRec[activityId];
+  dayRec[studentId] = studentRec;
+  records[date] = dayRec;
+  saveRecords();
+  render();
+};
+
+window.addStudent = () => {
+  const input = document.getElementById("newStudentInput");
+  const v = input.value.trim();
+  if (!v) return;
+  students.push({ id: uid(), name: v });
+  input.value = "";
+  saveConfig();
+  render();
+};
+window.removeStudent = (id) => {
+  students = students.filter((s) => s.id !== id);
+  saveConfig();
+  render();
+};
+window.addActivity = () => {
+  const input = document.getElementById("newActivityInput");
+  const v = input.value.trim();
+  if (!v) return;
+  activities.push({ id: uid(), name: v });
+  input.value = "";
+  saveConfig();
+  render();
+};
+window.removeActivity = (id) => {
+  activities = activities.filter((a) => a.id !== id);
+  saveConfig();
+  render();
+};
+window.handleAddKey = (e, fn) => { if (e.key === "Enter") fn(); };
+
+/* ---------- computed ---------- */
+function dateSummary(date) {
+  const dayRec = records[date] || {};
+  let done = 0;
+  students.forEach((s) => {
+    const sr = dayRec[s.id] || {};
+    activities.forEach((a) => { if (sr[a.id]) done++; });
+  });
+  const total = students.length * activities.length;
+  return { done, total, pct: total ? Math.round((done / total) * 100) : 0 };
+}
+
+/* ---------- render pieces ---------- */
+function renderGauge() {
+  const { pct } = dateSummary(todayStr());
+  const cy = 78 - (pct / 100) * 55;
+  return `
+    <div class="gauge">
+      <svg viewBox="0 0 200 90" preserveAspectRatio="none">
+        <line x1="0" y1="78" x2="200" y2="78" stroke="#fdba74" stroke-width="2"></line>
+        <circle cx="100" cy="${cy}" r="16" fill="#fb923c" opacity="0.95"></circle>
+        <circle cx="100" cy="${cy}" r="24" fill="#fbbf24" opacity="0.25"></circle>
+      </svg>
+      <div class="gauge-label">오늘 완료율 ${pct}%</div>
+    </div>`;
+}
+
+function renderCheckGrid(date) {
+  if (students.length === 0) {
+    return `<div class="empty-msg">아직 등록된 학생이 없어요. <b>학생 관리</b> 탭에서 추가해보세요.</div>`;
+  }
+  if (activities.length === 0) {
+    return `<div class="empty-msg">아직 등록된 활동이 없어요. <b>활동 관리</b> 탭에서 추가해보세요.</div>`;
+  }
+  const dayRec = records[date] || {};
+  const headCells = activities.map((a) => `<th class="center">${esc(a.name)}</th>`).join("");
+  const rows = students
+    .map((s) => {
+      const sr = dayRec[s.id] || {};
+      const doneCount = activities.filter((a) => sr[a.id]).length;
+      const full = doneCount === activities.length;
+      const cells = activities
+        .map((a) => {
+          const checked = !!sr[a.id];
+          return `<td class="center"><button class="chk${checked ? " done" : ""}" onclick="toggleCheck('${date}','${s.id}','${a.id}')" aria-label="${esc(s.name)} ${esc(a.name)} 체크">${ICON.check}</button></td>`;
+        })
+        .join("");
+      return `<tr><td class="name-cell">${esc(s.name)}</td>${cells}<td class="center"><span class="badge ${full ? "full" : "partial"}">${doneCount}/${activities.length}</span></td></tr>`;
+    })
+    .join("");
+  return `
+    <div class="grid-wrap">
+      <table>
+        <thead><tr><th>학생</th>${headCells}<th class="center">완료</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+    </div>`;
+}
+
+function renderCheckTab() {
+  return `
+    <div class="card">
+      <div class="card-head">
+        <span class="date-label">${formatDateLabel(checkDate)}</span>
+        <input type="date" value="${checkDate}" onchange="setCheckDate(this.value)" />
+      </div>
+      ${renderCheckGrid(checkDate)}
+    </div>`;
+}
+
+function renderHistoryTab() {
+  const dates = Object.keys(records).sort((a, b) => (a < b ? 1 : -1));
+  if (dates.length === 0) {
+    return `<div class="card"><div class="empty-msg">아직 기록이 없어요. '오늘 체크' 탭에서 체크를 시작해보세요.</div></div>`;
+  }
+  return dates
+    .map((date) => {
+      const { done, total, pct } = dateSummary(date);
+      const open = expandedDate === date;
+      return `
+        <div class="history-item">
+          <button class="history-head" onclick="toggleExpand('${date}')">
+            <span class="date-label">${formatDateLabel(date)}</span>
+            <span class="history-right">
+              <span class="badge ${pct === 100 ? "full" : "partial"}">${done}/${total} (${pct}%)</span>
+              ${open ? ICON.chevUp : ICON.chevDown}
+            </span>
+          </button>
+          ${open ? `<div class="history-body">${renderCheckGrid(date)}</div>` : ""}
+        </div>`;
+    })
+    .join("");
+}
+
+function renderManageList({ title, icon, items, addFn, removeFnName, inputId, placeholder }) {
+  const listHtml =
+    items.length === 0
+      ? `<p class="empty-msg" style="padding:16px 0;">등록된 항목이 없어요.</p>`
+      : `<ul class="manage-list">${items
+          .map(
+            (it) =>
+              `<li><span class="item-name">${esc(it.name)}</span><button class="del-btn" onclick="${removeFnName}('${it.id}')" aria-label="삭제">${ICON.trash}</button></li>`
+          )
+          .join("")}</ul>`;
+  return `
+    <div class="card">
+      <div class="manage-title">${icon} ${title}</div>
+      <div class="add-row">
+        <input type="text" id="${inputId}" placeholder="${placeholder}" onkeydown="handleAddKey(event, ${addFn})" />
+        <button class="add-btn" onclick="${addFn}()">${ICON.plus} 추가</button>
+      </div>
+      ${listHtml}
+    </div>`;
+}
+
+/* ---------- main render ---------- */
+function render() {
+  const app = document.getElementById("app");
+  app.classList.remove("loading-screen");
+
+  if (loading) {
+    app.classList.add("loading-screen");
+    app.innerHTML = "불러오는 중...";
+    return;
+  }
+
+  const tabs = [
+    { id: "check", label: "오늘 체크", icon: ICON.calendar },
+    { id: "history", label: "지난 기록", icon: ICON.history },
+    { id: "activities", label: "활동 관리", icon: ICON.list },
+    { id: "students", label: "학생 관리", icon: ICON.users },
+  ];
+
+  const tabsHtml = tabs
+    .map(
+      (t) =>
+        `<button class="tab-btn${tab === t.id ? " active" : ""}" onclick="setTab('${t.id}')">${t.icon} ${t.label}</button>`
+    )
+    .join("");
+
+  let content = "";
+  if (tab === "check") content = renderCheckTab();
+  else if (tab === "history") content = renderHistoryTab();
+  else if (tab === "activities")
+    content = renderManageList({
+      title: "활동 관리",
+      icon: ICON.list,
+      items: activities,
+      addFn: "addActivity",
+      removeFnName: "removeActivity",
+      inputId: "newActivityInput",
+      placeholder: "새 활동 이름 (예: 물병 채우기)",
+    });
+  else if (tab === "students")
+    content = renderManageList({
+      title: "학생 관리",
+      icon: ICON.users,
+      items: students,
+      addFn: "addStudent",
+      removeFnName: "removeStudent",
+      inputId: "newStudentInput",
+      placeholder: "새 학생 이름",
+    });
+
+  app.innerHTML = `
+    <div class="wrap">
+      <div class="title-row">${ICON.sun}<h1>아침 활동 체크</h1></div>
+      <p class="subtitle">우리 반 아침 루틴을 한눈에 확인해요</p>
+      ${renderGauge()}
+      <div class="backup-bar">
+        <span class="backup-note">이 컴퓨터의 이 브라우저에만 저장돼요.</span>
+        <button class="backup-btn" onclick="exportBackup()">${ICON.download} 백업 저장</button>
+        <button class="backup-btn" onclick="triggerImport()">${ICON.upload} 백업 불러오기</button>
+        <input type="file" id="importFileInput" accept="application/json" style="display:none" onchange="importBackup(this)" />
+      </div>
+      <div class="tabs">${tabsHtml}</div>
+      ${content}
+    </div>`;
+}
+
+loadData();
+</script>
+</body>
+</html>
